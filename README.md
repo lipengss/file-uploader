@@ -1,312 +1,191 @@
-# FileUploader 组件文档
+# My File Uploader
 
-## 概述
+一个功能强大、易于使用的 Vue 3 文件上传组件，支持拖拽上传、分片上传、暂停恢复、进度显示等特性。
 
-FileUploader 是一个功能强大的 Vue 3 文件上传组件，支持拖拽上传、分片上传、进度显示、暂停/恢复等功能。
+## ✨ 特性
 
-## 安装和使用
+- 🚀 **Vue 3 组合式 API** - 基于最新的 Vue 3 技术栈
+- 📁 **拖拽上传** - 支持文件拖拽到上传区域
+- ⚡ **分片上传** - 大文件自动分片，提高上传效率
+- ⏸️ **暂停/恢复** - 支持上传过程中暂停和恢复
+- 📊 **实时进度** - 显示上传进度、速度和预估时间
+- 🔄 **自动重试** - 网络异常时自动重试，支持指数退避
+- 🎨 **多种显示模式** - 支持文本、图片、卡片等显示模式
+- 🛡️ **类型安全** - 完整的 TypeScript 支持
+- 🧪 **单元测试** - 完善的测试覆盖
+- 🎯 **Mock 模式** - 支持模拟上传，便于开发调试
 
-```javascript
-import FileUploader from './src/FileUploader.vue';
+## 📦 安装
+
+```bash
+npm install my-file-uploader
 ```
 
-```vue
-<template>
-  <FileUploader
-    ref="uploaderRef"
-    :fileList="fileList"
-    :maxSize="1024 * 1024 * 100"
-    :accept="'image/*'"
-    :listType="'picture-card'"
-    :drag="true"
-    :autoUpload="false"
-    @before-upload="handleBeforeUpload"
-    @upload-success="handleUploadSuccess"
-    @upload-error="handleUploadError"
-  />
-</template>
-```
-
-## Props 属性
-
-| 属性名 | 类型 | 默认值 | 说明 |
-|--------|------|--------|------|
-| `fileList` | Array | `[]` | 已上传文件列表 |
-| `showFileList` | Boolean | `true` | 是否显示文件列表 |
-| `maxSize` | Number | `52428800` (50MB) | 文件最大大小限制（字节） |
-| `accept` | String | `'*'` | 接受的文件类型，如 `'image/*'` 或 `'.jpg,.png'` |
-| `progressOption` | Object | 见下方 | 进度条配置选项 |
-| `listType` | String | `'text'` | 文件列表显示类型：`'text'` \| `'picture'` \| `'picture-card'` |
-| `drag` | Boolean | `true` | 是否支持拖拽上传 |
-| `autoUpload` | Boolean | `true` | 是否自动上传（选择文件后立即上传） |
-
-### progressOption 默认配置
-
-```javascript
-{
-  showText: true,        // 是否显示进度文本
-  strokeWidth: 10,       // 进度条宽度
-  color: '#4caf50',      // 进度条颜色
-  backgroundColor: '#e0e0e0'  // 进度条背景色
-}
-```
-
-## Events 事件
-
-| 事件名 | 参数 | 说明 |
-|--------|------|------|
-| `before-upload` | `{ file, size, type }` | 上传前触发，返回 `false` 可阻止上传 |
-| `upload-start` | `{ file, size, type }` | 开始上传时触发 |
-| `upload-progress` | `{ file, progress, loaded, total, chunk }` | 上传进度更新时触发 |
-| `upload-success` | `{ file, response, progress }` | 上传成功时触发 |
-| `upload-error` | `{ file, error, type, progress }` | 上传失败时触发 |
-| `upload-complete` | `{ file, success, progress, error? }` | 上传完成时触发（无论成功失败） |
-| `file-select` | `{ file, size, type }` | 文件选择时触发 |
-| `file-remove` | `{ file }` | 文件移除时触发 |
-| `upload-pause` | `{ file, progress }` | 上传暂停时触发 |
-| `upload-resume` | `{ file, progress }` | 上传恢复时触发 |
-| `upload-cancel` | `{ file }` | 上传取消时触发 |
-
-## Methods 公共方法
-
-通过 `ref` 调用组件的公共方法：
-
-```javascript
-const uploaderRef = ref(null);
-
-// 调用方法
-uploaderRef.value.startUpload();
-```
-
-| 方法名 | 参数 | 返回值 | 说明 |
-|--------|------|--------|------|
-| `triggerFileInput()` | - | - | 手动触发文件选择对话框 |
-| `startUpload(file?)` | `file?: File` | `Boolean` | 手动开始上传，可指定文件或使用当前选择的文件 |
-| `pauseUpload()` | - | `Boolean` | 暂停当前上传，返回是否成功暂停 |
-| `resumeUpload()` | - | `Boolean` | 恢复暂停的上传，返回是否成功恢复 |
-| `cancelUpload()` | - | `Boolean` | 取消当前上传，返回是否成功取消 |
-| `clearFiles()` | - | - | 清除所有文件选择 |
-| `getUploadStatus()` | - | `Object` | 获取当前上传状态 |
-
-### getUploadStatus() 返回值
-
-```javascript
-{
-  uploading: false,     // 是否正在上传
-  progress: 0,          // 上传进度 (0-100)
-  isPaused: false,      // 是否已暂停
-  file: null,           // 当前文件对象
-  queueLength: 0        // 上传队列长度
-}
-```
-
-## 使用示例
+## 🚀 快速开始
 
 ### 基础用法
 
 ```vue
 <template>
   <FileUploader
-    :fileList="fileList"
-    :maxSize="1024 * 1024 * 10"
-    accept="image/*"
+    v-model:file-list="fileList"
+    :mock-upload="true"
     @upload-success="handleSuccess"
   />
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import FileUploader from './FileUploader.vue';
+import { ref } from 'vue'
+import FileUploader from 'my-file-uploader'
 
-const fileList = ref([]);
+const fileList = ref([])
 
 const handleSuccess = (data) => {
-  console.log('上传成功:', data);
-};
+  console.log('上传成功:', data)
+}
 </script>
 ```
 
-### 手动上传模式
+### 真实上传
 
 ```vue
 <template>
   <FileUploader
-    ref="uploaderRef"
-    :fileList="fileList"
-    :autoUpload="false"
-    @file-select="handleFileSelect"
+    v-model:file-list="fileList"
+    upload-url="/api/upload"
+    :headers="{ Authorization: 'Bearer token' }"
+    :max-size="104857600"
+    accept="image/*,video/*"
+    @upload-success="handleSuccess"
+    @upload-error="handleError"
   />
-  
-  <div class="controls">
-    <button @click="startUpload">开始上传</button>
-    <button @click="pauseUpload">暂停</button>
-    <button @click="resumeUpload">恢复</button>
-    <button @click="cancelUpload">取消</button>
-  </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import FileUploader from './FileUploader.vue';
+import { ref } from 'vue'
+import FileUploader from 'my-file-uploader'
 
-const uploaderRef = ref(null);
-const fileList = ref([]);
+const fileList = ref([])
 
-const handleFileSelect = (data) => {
-  console.log('文件已选择:', data.file.name);
-};
+const handleSuccess = (data) => {
+  console.log('上传成功:', data)
+}
+
+const handleError = (error) => {
+  console.error('上传失败:', error)
+}
+</script>
+```
+
+## 📋 API 文档
+
+### Props
+
+#### 基础配置
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `fileList` | `Array` | `[]` | 文件列表 |
+| `showFileList` | `Boolean` | `true` | 是否显示文件列表 |
+| `maxSize` | `Number` | `52428800` | 最大文件大小（字节），默认50MB |
+| `accept` | `String` | `'*'` | 接受的文件类型 |
+| `chunkSize` | `Number` | `1048576` | 分片大小（字节），默认1MB |
+
+#### UI 配置
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `drag` | `Boolean` | `true` | 是否启用拖拽上传 |
+| `listType` | `String` | `'text'` | 文件列表显示类型：`text` \| `picture` \| `picture-card` |
+| `progressOption` | `Object` | `{}` | 进度条配置选项 |
+
+#### 上传行为配置
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `autoUpload` | `Boolean` | `true` | 是否自动上传 |
+| `beforeUpload` | `Function` | `null` | 上传前的钩子函数 |
+| `mockUpload` | `Boolean` | `false` | 是否启用模拟上传 |
+
+#### 真实上传配置
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `uploadUrl` | `String` | `'/upload'` | 上传接口地址 |
+| `method` | `String` | `'POST'` | 请求方法：`POST` \| `PUT` \| `PATCH` |
+| `headers` | `Object` | `{}` | 请求头 |
+| `token` | `String` | `''` | 认证令牌 |
+| `tokenType` | `String` | `'Bearer'` | 令牌类型 |
+| `uploadParams` | `Object` | `{}` | 额外的上传参数 |
+| `timeout` | `Number` | `30000` | 请求超时时间（毫秒） |
+| `withCredentials` | `Boolean` | `false` | 是否携带凭证 |
+| `customUpload` | `Function` | `null` | 自定义上传函数 |
+
+### Events
+
+| 事件名 | 参数 | 说明 |
+|--------|------|------|
+| `file-select` | `{ file }` | 文件选择时触发 |
+| `file-remove` | `{ file }` | 文件移除时触发 |
+| `before-upload` | `{ file }` | 上传前触发 |
+| `upload-start` | `{ file }` | 开始上传时触发 |
+| `upload-progress` | `{ file, progress, chunk, total, uploadSpeed, estimatedTimeRemaining }` | 上传进度更新时触发 |
+| `upload-success` | `{ file, response, metrics }` | 上传成功时触发 |
+| `upload-error` | `{ file, error, metrics }` | 上传失败时触发 |
+| `upload-complete` | `{ file, success, metrics }` | 上传完成时触发（无论成功失败） |
+| `upload-pause` | `{ file }` | 上传暂停时触发 |
+| `upload-resume` | `{ file }` | 上传恢复时触发 |
+| `upload-cancel` | `{ file }` | 上传取消时触发 |
+
+### Methods
+
+通过模板引用可以调用以下方法：
+
+```vue
+<template>
+  <FileUploader ref="uploaderRef" />
+  <button @click="startUpload">开始上传</button>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+
+const uploaderRef = ref()
 
 const startUpload = () => {
-  uploaderRef.value.startUpload();
-};
-
-const pauseUpload = () => {
-  uploaderRef.value.pauseUpload();
-};
-
-const resumeUpload = () => {
-  uploaderRef.value.resumeUpload();
-};
-
-const cancelUpload = () => {
-  uploaderRef.value.cancelUpload();
-};
+  uploaderRef.value.startUpload()
+}
 </script>
 ```
 
-### 图片上传预览
+| 方法名 | 参数 | 返回值 | 说明 |
+|--------|------|--------|------|
+| `startUpload()` | - | `Boolean` | 开始上传 |
+| `pauseUpload()` | - | `Boolean` | 暂停上传 |
+| `resumeUpload()` | - | `Boolean` | 恢复上传 |
+| `cancelUpload()` | - | `Boolean` | 取消上传 |
+| `clearFiles()` | - | - | 清空文件列表 |
+| `removeFile(file)` | `file` | - | 移除指定文件 |
+| `getUploadStatus()` | - | `Object` | 获取上传状态 |
 
-```vue
-<template>
-  <FileUploader
-    :fileList="fileList"
-    listType="picture-card"
-    accept="image/*"
-    :maxSize="1024 * 1024 * 5"
-    @before-upload="validateImage"
-    @upload-success="handleImageSuccess"
-  />
-</template>
+## 🎨 样式定制
 
-<script setup>
-import { ref } from 'vue';
-import FileUploader from './FileUploader.vue';
+组件提供了丰富的 CSS 变量用于样式定制：
 
-const fileList = ref([]);
-
-const validateImage = (data) => {
-  const { file } = data;
-  const isValidType = ['image/jpeg', 'image/png', 'image/gif'].includes(file.type);
-  
-  if (!isValidType) {
-    alert('只支持 JPG、PNG、GIF 格式的图片');
-    return false; // 阻止上传
-  }
-  
-  return true;
-};
-
-const handleImageSuccess = (data) => {
-  console.log('图片上传成功:', data);
-};
-</script>
+```css
+.file-uploader {
+  --upload-area-border: #d9d9d9;
+  --upload-area-border-dashed: 2px dashed var(--upload-area-border);
+  --upload-area-bg: #fafafa;
+  --upload-area-hover-border: #1890ff;
+  --progress-bg: #f0f0f0;
+  --progress-color: #1890ff;
+  --success-color: #52c41a;
+  --error-color: #ff4d4f;
+}
 ```
 
-### 监听所有事件
-
-```vue
-<template>
-  <FileUploader
-    ref="uploaderRef"
-    :fileList="fileList"
-    @before-upload="onBeforeUpload"
-    @upload-start="onUploadStart"
-    @upload-progress="onUploadProgress"
-    @upload-success="onUploadSuccess"
-    @upload-error="onUploadError"
-    @upload-complete="onUploadComplete"
-    @file-select="onFileSelect"
-    @upload-pause="onUploadPause"
-    @upload-resume="onUploadResume"
-    @upload-cancel="onUploadCancel"
-  />
-</template>
-
-<script setup>
-import { ref } from 'vue';
-import FileUploader from './FileUploader.vue';
-
-const uploaderRef = ref(null);
-const fileList = ref([]);
-
-const onBeforeUpload = (data) => {
-  console.log('上传前:', data);
-  // 可以在这里进行文件验证
-  // 返回 false 可以阻止上传
-};
-
-const onUploadStart = (data) => {
-  console.log('开始上传:', data);
-};
-
-const onUploadProgress = (data) => {
-  console.log(`上传进度: ${data.progress}%`);
-};
-
-const onUploadSuccess = (data) => {
-  console.log('上传成功:', data);
-};
-
-const onUploadError = (data) => {
-  console.log('上传失败:', data);
-};
-
-const onUploadComplete = (data) => {
-  console.log('上传完成:', data);
-};
-
-const onFileSelect = (data) => {
-  console.log('文件选择:', data);
-};
-
-const onUploadPause = (data) => {
-  console.log('上传暂停:', data);
-};
-
-const onUploadResume = (data) => {
-  console.log('上传恢复:', data);
-};
-
-const onUploadCancel = (data) => {
-  console.log('上传取消:', data);
-};
-</script>
-```
-
-## 特性
-
-- ✅ 支持拖拽上传
-- ✅ 支持分片上传
-- ✅ 支持上传进度显示
-- ✅ 支持暂停/恢复上传
-- ✅ 支持取消上传
-- ✅ 支持文件大小限制
-- ✅ 支持文件类型限制
-- ✅ 支持多种文件列表显示模式
-- ✅ 支持图片预览
-- ✅ 完整的事件系统
-- ✅ 丰富的公共方法
-- ✅ TypeScript 友好
-
-## 注意事项
-
-1. 组件使用 Vue 3 Composition API 开发
-2. 需要配合后端接口实现真实的文件上传功能
-3. 分片上传需要后端支持文件合并
-4. 图片预览功能会创建 Object URL，注意内存管理
-5. 文件大小限制在客户端进行，服务端也应该进行相应验证
-
-## 开发和构建
+## 🧪 开发
 
 ```bash
 # 安装依赖
@@ -317,8 +196,15 @@ npm run dev
 
 # 构建
 npm run build
+
+# 运行测试
+npm test
+
+# 代码格式化
+npm run format
+
+# 代码检查
+npm run lint
 ```
 
-## 许可证
-
-MIT License
+## 📁 项目结构

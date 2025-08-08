@@ -3,9 +3,13 @@
     <h1>Basic Upload Demo</h1>
     <FileUploader
       v-model:file-list="fileList"
-      list-type="text"
-      :drag="false"
+      list-type="picture"
+      :mock-upload="true"
       @onUploading="onUploading"
+      @before-upload="beforeUpload"
+      @upload-start="uploadStart"
+      @upload-success="uploadSuccess"
+      @upload-end="uploadEnd"
     />
   </div>
 </template>
@@ -18,7 +22,18 @@
   const onUploading = data => {
     console.log('onUploading', data);
   };
-
+  const uploadStart = data => {
+    console.log('uploadStart', data);
+  };
+  const uploadSuccess = data => {
+    console.log('uploadSuccess', data);
+  };
+  const uploadEnd = data => {
+    console.log('uploadEnd', data);
+  };
+  const beforeUpload = file => {
+    console.log('beforeUpload', file);
+  };
   watch(
     fileList,
     (newVal, oldVal) => {
